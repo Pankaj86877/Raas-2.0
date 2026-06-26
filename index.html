@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Highspring TA Performance</title>
+<style>
+  :root{
+    --teal-d:#0F4252; --teal-m:#1B5E73; --gold:#C9A227; --ink:#1A1A1A;
+    --grey:#6B7B82; --card:#F4F8F9; --line:#D8E1E4; --bg:#EEF3F4; --white:#fff;
+    --it:#1B5E73; --non:#C9A227;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Calibri,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:18px;}
+  .wrap{max-width:1080px;margin:0 auto;}
+  header{background:var(--teal-d);color:#fff;border-radius:10px 10px 0 0;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;}
+  header h1{font-size:20px;font-weight:700;letter-spacing:.3px;}
+  header .live{font-size:12px;color:#cfe0e4;}
+  .bar{background:var(--teal-m);padding:10px 22px;display:flex;gap:10px;align-items:center;border-bottom:3px solid var(--gold);}
+  .bar .lab{color:#cfe0e4;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-right:6px;}
+  .seg{display:flex;gap:4px;}
+  .seg button{border:0;background:#0e4d60;color:#dbe7ea;padding:6px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .seg button.on{background:var(--gold);color:#3a2c00;}
+  .tabs{display:flex;background:var(--teal-d);padding:0 14px;}
+  .tabs button{border:0;background:transparent;color:#9db8bf;padding:11px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border-bottom:3px solid transparent;}
+  .tabs button.on{color:#fff;border-bottom-color:var(--gold);}
+  .itbars{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+  .itrow{display:grid;grid-template-columns:42px 1fr 190px;align-items:center;gap:12px;}
+  .itrow .ml{font-size:13px;font-weight:700;color:var(--ink);}
+  .itrow .track{display:flex;height:30px;border-radius:5px;overflow:hidden;background:#eef3f4;}
+  .itrow .track span{flex-shrink:0;}
+  .itrow .vals{font-size:12px;color:var(--grey);}
+  .itlegend{display:flex;gap:18px;font-size:12px;margin:4px 0 8px;}
+  .itlegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+  .panel{background:#fff;padding:20px 22px 26px;border-radius:0 0 10px 10px;}
+  .sec{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:18px 0 10px;}
+  .sec:first-child{margin-top:4px;}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .card{background:var(--card);border-left:4px solid var(--gold);border-radius:6px;padding:12px 14px;}
+  .card.teal{border-left-color:var(--teal-m);}
+  .card .k{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--grey);font-weight:700;}
+  .card .v{font-size:30px;font-weight:700;color:var(--teal-d);line-height:1.15;margin-top:2px;}
+  .card .s{font-size:11px;color:var(--grey);}
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start;}
+  .funnel{display:flex;flex-direction:column;gap:8px;}
+  .frow{display:grid;grid-template-columns:130px 1fr 46px;align-items:center;gap:10px;}
+  .frow .fl{font-size:13px;color:var(--ink);}
+  .frow .ft{background:#eef3f4;border-radius:5px;height:26px;position:relative;overflow:hidden;}
+  .frow .fb{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--teal-d),var(--teal-m));border-radius:5px;}
+  .frow .fb.gold{background:linear-gradient(90deg,var(--gold),#dcbf63);}
+  .frow .fn{font-size:13px;font-weight:700;color:var(--teal-d);text-align:right;}
+  .conv{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;}
+  .conv .crow{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;color:var(--ink);border-bottom:1px dashed #e3eaec;}
+  .conv .crow b{color:var(--teal-m);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:var(--teal-m);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:7px 10px;text-align:left;}
+  td{padding:8px 10px;border-bottom:1px solid #e7eef0;}
+  tr:last-child td{font-weight:700;background:var(--card);}
+  .note{font-size:11px;color:var(--grey);font-style:italic;margin-top:14px;line-height:1.5;}
+  .donutwrap{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+  .donut{text-align:center;}
+  .donut .t{font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px;}
+  .leg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--ink);margin-top:6px;}
+  .leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Highspring TA Performance</h1>
+    <div class="live">FY 2026 &middot; Jan&ndash;Jun view</div>
+  </header>
+  <div class="tabs" id="tabs">
+    <button data-t="overview" class="on">Overview</button>
+    <button data-t="itnonit">IT vs Non-IT Placements</button>
+  </div>
+  <div class="bar" id="monthbar">
+    <span class="lab">Month</span>
+    <div class="seg" id="seg">
+      <button data-v="all" class="on">All</button>
+      <button data-v="jan">Jan</button>
+      <button data-v="feb">Feb</button>
+      <button data-v="mar">Mar</button>
+      <button data-v="apr">Apr</button>
+      <button data-v="may">May</button>
+      <button data-v="jun">Jun</button>
+    </div>
+  </div>
+  <div class="panel" id="view-overview">
+    <div class="sec">Leadership Headline</div>
+    <div class="cards" id="cards"></div>
+
+    <div class="sec">Pipeline Funnel &amp; Conversions</div>
+    <div class="grid2">
+      <div>
+        <div class="funnel" id="funnel"></div>
+        <div class="conv" id="conv"></div>
+      </div>
+      <div>
+        <div class="donutwrap" id="donuts"></div>
+      </div>
+    </div>
+
+    <div class="note" id="note"></div>
+  </div>
+  <div class="panel" id="view-itnonit" style="display:none">
+    <div class="sec">IT vs Non-IT Placements &mdash; by month</div>
+    <div class="itlegend">
+      <span><i style="background:var(--teal-m)"></i>IT</span>
+      <span><i style="background:var(--gold)"></i>Non-IT</span>
+      <span><i style="background:#c2ccd0"></i>Untagged</span>
+    </div>
+    <div class="itbars" id="itbars"></div>
+    <table id="ittable" style="margin-top:20px"></table>
+    <div class="note">Placements split by IT/Non-IT. Jan&ndash;Mar from hire_data; Apr&ndash;May from the confirmed placement list (John Prashant removed from April). Across Jan&ndash;Jun: 27 IT, 20 Non-IT (47 total). June: 10 placements joined (7 IT, 3 Non-IT).</div>
+  </div>
+</div>
+
+<script>
+const D = {
+  all: {plac:47, off:51, tat:34.1, isub:990, intv:376, csub:251, posIT:71, posNon:21, placIT:27, placNon:20},
+  jan: {plac:6,  off:6,  tat:null, isub:172, intv:53,  csub:27,  posIT:26, posNon:8,  placIT:4,  placNon:2},
+  feb: {plac:5,  off:5,  tat:null, isub:86,  intv:29,  csub:26,  posIT:5,  posNon:4,  placIT:2,  placNon:3},
+  mar: {plac:7,  off:7,  tat:null, isub:359, intv:115, csub:89,  posIT:6,  posNon:5,  placIT:5,  placNon:2},
+  apr: {plac:12, off:12, tat:34.1, isub:71,  intv:39,  csub:62,  posIT:3,  posNon:3,  placIT:3,  placNon:9},
+  may: {plac:7,  off:11, tat:null, isub:209, intv:99,  csub:34,  posIT:20, posNon:1,  placIT:6,  placNon:1},
+  jun: {plac:10, off:10, tat:null, isub:93,  intv:41,  csub:13,  posIT:11, posNon:0,  placIT:7,  placNon:3}
+};
+const st={month:'all'};
+const fmt=v=>v==null?'\u2013':(Math.round(v*10)/10);
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'\u2013';
+
+function cards(d){
+  const c=[
+    ['Placements', d.plac, 'joined'],
+    ['Offers (Conf.)', d.off, 'confirmed', 1],
+    ['Client Sub \u2192 Offer', pct(d.off,d.csub), 'mid-funnel']
+  ];
+  document.getElementById('cards').innerHTML=c.map(x=>
+    `<div class="card ${x[3]?'teal':''}"><div class="k">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
+}
+function funnel(d){
+  const stages=[['Internal Subs',d.isub],['Interviews',d.intv],['Client Subs',d.csub],['Offers',d.off],['Placements',d.plac]];
+  const max=Math.max(...stages.map(s=>s[1]));
+  document.getElementById('funnel').innerHTML=stages.map((s,i)=>
+    `<div class="frow"><span class="fl">${s[0]}</span><span class="ft"><span class="fb ${i>=3?'gold':''}" style="width:${Math.max(4,s[1]/max*100)}%"></span></span><span class="fn">${s[1]}</span></div>`).join('');
+  const conv=[
+    ['Internal Subs \u2192 Interviews', pct(d.intv,d.isub)],
+    ['Internal Subs \u2192 Client Subs', pct(d.csub,d.isub)],
+    ['Client Subs \u2192 Offers', pct(d.off,d.csub)],
+    ['Offers \u2192 Placements', pct(d.plac,d.off)],
+    ['Internal Subs \u2192 Offers (overall)', pct(d.off,d.isub)]
+  ];
+  document.getElementById('conv').innerHTML=conv.map(c=>`<div class="crow"><span>${c[0]}</span><b>${c[1]}</b></div>`).join('');
+}
+function donut(title,it,non){
+  const tot=it+non, p=it/tot*100, r=42, circ=2*Math.PI*r, off=circ*(1-p/100);
+  return `<div class="donut"><div class="t">${title}</div>
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--non)" stroke-width="16"/>
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--it)" stroke-width="16"
+        stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="var(--it)">${Math.round(p)}%</text>
+      <text x="60" y="76" text-anchor="middle" font-size="12" fill="var(--non)">${Math.round(100-p)}%</text>
+    </svg>
+    <div class="leg"><span><i style="background:var(--it)"></i>IT</span><span><i style="background:var(--non)"></i>Non-IT</span></div></div>`;
+}
+function donuts(d){
+  document.getElementById('donuts').innerHTML =
+    donut('Positions IT/Non-IT', d.posIT, d.posNon) + donut('Placements IT/Non-IT', d.placIT, d.placNon);
+}
+function render(){
+  const d=D[st.month];
+  cards(d); funnel(d); donuts(d);
+  document.getElementById('note').innerHTML =
+    'Jan\u2013Mar: placements & confirmations are the actual hires from hire_data (every offer was accepted & joined, so the two are equal); submissions, interviews and client-subs are from the Job-Status-Activity report by created month. '+
+    'Apr\u2013May come from the earlier leadership dashboard (offers by offer-date, placements by join-date; April: 12 offers, 12 placements). '+
+    'IT/Non-IT donut splits use tagged records only; Job Category is partially untagged in the source, so the splits are indicative.';
+}
+document.getElementById('seg').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  [...e.currentTarget.children].forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on'); st.month=e.target.dataset.v; render();
+});
+
+// ---- IT vs Non-IT Placements tab ----
+const ITP={jan:[4,2,0],feb:[2,3,0],mar:[5,2,0],apr:[3,9,0],may:[6,1,0],jun:[7,3,0]};
+function renderIT(){
+  const ms=[['Jan','jan'],['Feb','feb'],['Mar','mar'],['Apr','apr'],['May','may'],['Jun','jun']];
+  const max=Math.max(...ms.map(m=>ITP[m[1]].reduce((a,b)=>a+b,0)));
+  document.getElementById('itbars').innerHTML=ms.map(m=>{
+    const [it,non,unt]=ITP[m[1]]; const tot=it+non+unt; const w=v=>v/max*100;
+    return `<div class="itrow"><span class="ml">${m[0]}</span>`+
+      `<span class="track">`+
+      `<span style="width:${w(it)}%;background:var(--teal-m)"></span>`+
+      `<span style="width:${w(non)}%;background:var(--gold)"></span>`+
+      `<span style="width:${w(unt)}%;background:#c2ccd0"></span>`+
+      `</span>`+
+      `<span class="vals">IT ${it} &middot; Non-IT ${non}${unt?' &middot; Unt '+unt:''} &nbsp;(&Sigma;${tot})</span></div>`;
+  }).join('');
+  const it=[4,2,5,3,6,7],non=[2,3,2,9,1,3],unt=[0,0,0,0,0,0],tot=[6,5,7,12,7,10];
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const tr=(lab,arr)=>`<tr><td>${lab}</td>${arr.map(v=>`<td style="text-align:center">${v||'\u2013'}</td>`).join('')}<td style="text-align:center;font-weight:700">${sum(arr)}</td></tr>`;
+  document.getElementById('ittable').innerHTML=
+    `<tr><th>Placements</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Total</th></tr>`+
+    tr('IT',it)+tr('Non-IT',non)+tr('Untagged',unt)+tr('Total',tot);
+}
+document.getElementById('tabs').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  [...e.currentTarget.children].forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on');
+  const t=e.target.dataset.t, ov=t==='overview';
+  document.getElementById('view-overview').style.display=ov?'':'none';
+  document.getElementById('view-itnonit').style.display=ov?'none':'';
+  document.getElementById('monthbar').style.display=ov?'':'none';
+  if(!ov) renderIT();
+});
+render();
+</script>
+</body>
+</html>
